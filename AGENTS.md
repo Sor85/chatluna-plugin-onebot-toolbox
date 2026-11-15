@@ -37,7 +37,7 @@ ChatLuna v2 外部插件：为 ChatLuna 提供 OneBot 原生工具与群聊信�
 先在本仓库执行 `node scripts/sync-to-v2.mjs --once`，再在 v2 仓库执行：
 
 - 构建（v2 根目录）：`yarn yakumo build onebot-toolbox`
-- 测试（`external/onebot-toolbox` 目录）：`../../node_modules/.bin/vitest run`
+- 测试（`external/onebot-toolbox` 目录）：`yarn test`（使用插件声明的 vitest，根目录 vitest 大版本可能不同）
 - 类型检查（`external/onebot-toolbox` 目录）：`../../node_modules/.bin/tsc -p tsconfig.json --noEmit`
 - 首次加入 v2 后在 v2 根目录执行一次 `yarn install`，并在 chatluna.yml 的 `extensions` 分组里加上 `name: chatluna-plugin-onebot-toolbox` 条目。
 

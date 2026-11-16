@@ -10,7 +10,7 @@ ChatLuna v2 外部插件：为 ChatLuna 提供 OneBot 原生工具与群聊信�
 
 ## 目录
 
-- `src/config.ts`：配置。`Config` 是分组的 intersect（基础设置、变量、其他设置），由 v2 插件设置页直接渲染；`NATIVE_TOOLS` 是每个工具固定的名称与描述。
+- `src/config.ts`：配置。`Config` 是分组的 intersect（基础设置、变量、调试），由 v2 插件设置页直接渲染；只有基础设置展开，变量与调试整组 `.collapse()`，组内不再二级折叠；`NATIVE_TOOLS` 是每个工具固定的名称与描述。
 - `src/tools.ts`：8 个原生工具（`NATIVE_TOOL_IMPLEMENTATIONS`）与注册。
 - `src/variables.ts`：`userInfo`、`botInfo`、`groupInfo`、`groupShutList` 四个变量。
 - `src/requests.ts`：申请通知。

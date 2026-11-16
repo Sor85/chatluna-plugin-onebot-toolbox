@@ -119,11 +119,11 @@ const variableFields = {
   userInfo: Schema.object({
     variableName: variableName('userInfo'),
     items: memberItems('用户').extra('label', '信息项').description('选择用户信息变量中显示的详细信息项'),
-  }).description('用户信息变量').collapse(),
+  }).description('用户信息变量'),
   botInfo: Schema.object({
     variableName: variableName('botInfo'),
     items: memberItems('机器人').extra('label', '信息项').description('选择机器人信息变量中显示的详细信息项'),
-  }).description('机器人信息变量').collapse(),
+  }).description('机器人信息变量'),
   groupInfo: Schema.object({
     variableName: variableName('groupInfo'),
     items: Schema.array(Schema.union([
@@ -135,23 +135,24 @@ const variableFields = {
       Schema.const('adminList').description('管理员名单'),
     ])).role('checkbox').default([...DEFAULT_GROUP_INFO_ITEMS]).extra('label', '信息项')
       .description('选择群信息变量中显示的群信息项'),
-  }).description('群信息变量').collapse(),
+  }).description('群信息变量'),
   groupShutList: Schema.object({
     variableName: variableName('groupShutList'),
-  }).description('群禁言列表变量').collapse(),
+  }).description('群禁言列表变量'),
 }
 
-const otherFields = {
+const debugFields = {
   debugLogging: Schema.boolean().default(false).extra('label', '输出调试日志')
     .description('以 info 级别输出工具调用与变量解析的调试信息'),
 }
 
 /**
  * 插件配置，直接在 v2 的插件设置页编辑。顶层是分组的 intersect，SchemaForm 把每组的 description 渲染成小节标题；
+ * 只有基础设置保持展开，低频的变量与调试分组整组 `.collapse()`，组内不再二级折叠，展开一次即可编辑。
  * 每个字段都写 `extra('label')`，缺 label 时 SchemaForm 会把配置键当标题显示。
  */
 export const Config: Schema<Config> = Schema.intersect([
   Schema.object(basicFields).description('基础设置'),
-  Schema.object(variableFields).description('变量'),
-  Schema.object(otherFields).description('其他设置'),
+  Schema.object(variableFields).description('变量').collapse(),
+  Schema.object(debugFields).description('调试').collapse(),
 ])

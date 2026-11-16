@@ -23,9 +23,11 @@ describe('插件配置', () => {
     expect(manifest.license).toBe('MIT')
   })
 
-  it('配置直接在 v2 插件页编辑：字段都可见，按分组出小节标题，不提供编辑工具的配置', () => {
+  it('配置直接在 v2 插件页编辑：字段都可见，按分组出小节标题，低频分组整组折叠，不提供编辑工具的配置', () => {
     expect(Config.type).toBe('intersect')
-    expect((Config.list ?? []).map((section) => section.meta.description)).toEqual(['基础设置', '变量', '其他设置'])
+    expect((Config.list ?? []).map((section) => section.meta.description)).toEqual(['基础设置', '变量', '调试'])
+    expect((Config.list ?? []).map((section) => section.meta.collapse === true)).toEqual([false, true, true])
+    expect(Object.values(fieldsOf(Config.list?.[1])).some((group) => group.meta.collapse)).toBe(false)
     expect(leaves(Config).some(([, field]) => field.meta.hidden)).toBe(false)
     expect(leaves(Config).map(([key]) => key).filter((key) => /tool/i.test(key))).toEqual([])
   })

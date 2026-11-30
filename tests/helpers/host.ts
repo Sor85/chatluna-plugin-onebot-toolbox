@@ -1,6 +1,5 @@
 import { Context } from 'cordis'
 import { Satori } from '@satorijs/core'
-import type { PromptEnvironment } from '@chatluna/prompt'
 import * as toolbox from '../../src'
 
 type Responder = (params: Record<string, unknown>) => unknown
@@ -33,19 +32,14 @@ class Envelope {
 
 export const failure = (wording: string, retcode = 100) => new Envelope({ status: 'failed', retcode, wording, data: null })
 
-/** 装上真实的 Satori、工具与提示词服务，再加载工具箱插件。 */
+/** 装上真实的 Satori 与工具服务，再加载工具箱插件。 */
 export async function createHost(config: Partial<toolbox.Config> = {}, bots: FakeBot[] = [createBot()]) {
   const ctx = new Context()
   await ctx.plugin(Satori)
   await ctx.plugin((await import('@chatluna/tool')).default, {})
-  await ctx.plugin((await import('@chatluna/prompt')).default, { immutableWindow: 30 })
   for (const bot of bots) ctx.satori.bots.push(bot as never)
   await ctx.plugin(toolbox, toolbox.Config(config))
   return { ctx, bot: bots[0]! }
 }
 
 export const groupLocation = { platform: 'onebot', selfId: '10000', isDirect: false, guild: '20000', channel: '20000' }
-
-export function groupEnv(extra: Partial<PromptEnvironment> = {}): PromptEnvironment {
-  return { now: Date.now(), platform: 'onebot', selfId: '10000', isDirect: false, guildId: '20000', channelId: '20000', userId: '30000', ...extra }
-}

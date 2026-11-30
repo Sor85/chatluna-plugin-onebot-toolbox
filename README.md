@@ -1,12 +1,12 @@
 # chatluna-plugin-onebot-toolbox
 
-ChatLuna v2 插件：为 ChatLuna 提供 OneBot（QQ）原生工具与群聊信息变量，仅支持 OneBot 平台（NapCat、LLBot、SnowLuma）。
+ChatLuna v2 插件：为 ChatLuna 提供 OneBot（QQ）原生工具，仅支持 OneBot 平台（NapCat、LLBot、SnowLuma）。
 
 ## 功能
 
 ### 原生工具
 
-注册给模型调用的工具，只在 OneBot 会话中提供。插件启用后全部注册，开关与可用范围在 ChatLuna 的工具管理中设置：
+注册给模型调用的工具，只在 OneBot 会话中提供。设置中的「注册工具」默认打开，关闭后不注册任何工具；单个工具的启用、停用与权限在 WebUI 的「工具」页面管理：
 
 | 工具 | 默认名称 | OneBot action |
 | --- | --- | --- |
@@ -24,16 +24,9 @@ ChatLuna v2 插件：为 ChatLuna 提供 OneBot（QQ）原生工具与群聊信�
 - 收到好友申请、加群申请或群邀请时插件会唤醒对应会话，把申请 flag 告诉模型，由 `handle_request` 处理：好友申请与群邀请发往申请人的私聊，加群申请发往所申请的群。在 ChatLuna 工具管理中禁用 `handle_request` 后不再唤醒；也可在设置中单独关闭「申请通知」。
 - 工具默认对所有用户开放；如需收紧，在 ChatLuna 的权限页按 `tool:<工具名>` 设置。
 
-### 变量
+### 群聊信息
 
-在预设中引用，渲染时向 OneBot 查询：
-
-- `{userInfo}`：当前用户的群昵称、身份、等级、头衔、性别、年龄、地区、入群与最后发言时间
-- `{botInfo}`：机器人在当前群的同类信息
-- `{groupInfo}`：群名、群号、成员数量、创建时间、群主与管理员名单
-- `{groupShutList}`：当前群被禁言的成员与解除时间（缓存 15 秒）
-
-这些变量随群聊状态变化，只能写在预设的上下文或输入区，不能写在 system 区。
+旧版本的 `{userInfo}`、`{botInfo}`、`{groupInfo}`、`{groupShutList}` 变量已移除，预设中的引用需要删除。成员与群资料（群昵称、身份、等级、头衔、群主与管理员、成员数、禁言列表等）由 ChatLuna 自带的 `look` 工具与 OneBot 平台插件提供，模型按需调用。
 
 ## 安装
 

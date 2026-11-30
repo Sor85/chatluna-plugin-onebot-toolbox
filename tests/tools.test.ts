@@ -11,7 +11,12 @@ const textOf = (record: { ok: boolean, value?: unknown, error?: { message: strin
   record.ok ? record.value : record.error?.message
 
 describe('原生工具注册', () => {
-  it('全部工具按固定名称与描述注册，开关交给 v2 的工具管理', async () => {
+  it('关闭注册工具时一个工具都不注册', async () => {
+    const { ctx } = await createHost({ tools: false })
+    expect(ctx.tools.list()).toEqual([])
+  })
+
+  it('全部工具按固定名称与描述注册，单个工具的开关交给 v2 的工具管理', async () => {
     const { ctx } = await createHost()
     const tools = Object.fromEntries(ctx.tools.list().map((tool) => [tool.name, tool.description]))
     expect(Object.keys(tools)).toEqual([

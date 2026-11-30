@@ -46,49 +46,13 @@ export function pickText(...values: unknown[]): string {
   return String(pickFirst(...values) ?? '').trim()
 }
 
-/** OneBot 使用秒，Satori 使用毫秒，统一成毫秒；空值与 0 视为没有。 */
-export function normalizeTimestamp(raw: unknown): number | undefined {
-  if (raw === null || raw === undefined || raw === '') return undefined
-  const numeric = Number(raw)
-  if (!Number.isFinite(numeric) || numeric === 0) return undefined
-  return numeric < 1e11 ? numeric * 1000 : numeric
-}
-
-const pad = (value: number) => String(value).padStart(2, '0')
-
-export function formatDate(value: number | undefined): string {
-  if (value === undefined) return ''
-  const date = new Date(value)
-  if (Number.isNaN(date.valueOf())) return ''
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
-}
-
-export function formatDateTime(value: number | undefined): string {
-  const day = formatDate(value)
-  if (!day || value === undefined) return day
-  const date = new Date(value)
-  return `${day} ${pad(date.getHours())}:${pad(date.getMinutes())}`
-}
-
-/** OneBot 群成员信息；其他平台的 Satori 成员信息在查询入口显式转换。 */
+/** `get_group_member_list` 的成员项，只列出用到的 OneBot 字段。 */
 export interface MemberInfo {
   user_id?: unknown
-  role?: unknown
   card?: unknown
   nickname?: unknown
-  level?: unknown
-  title?: unknown
-  sex?: unknown
-  age?: unknown
-  area?: unknown
-  join_time?: unknown
-  last_sent_time?: unknown
 }
 
 export function asMembers(value: unknown): MemberInfo[] {
   return Array.isArray(value) ? value.filter(isRecord) : []
-}
-
-export function asRecord(value: unknown): Record<string, unknown> | undefined {
-  return isRecord(value) ? value : undefined
 }

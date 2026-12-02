@@ -158,6 +158,29 @@ describe('原生工具调用', () => {
     ])
   })
 
+  it('自动识别：按 app_name 选实现，结果按机器人缓存', async () => {
+    const bot = createBot('10000', { get_version_info: () => ({ app_name: 'LLOneBot' }) })
+    const { ctx } = await createHost({ oneBotProtocol: 'auto' }, [bot])
+    await call(ctx, 'set_self_profile', { nickname: 'Luna', gender: 'male' })
+    await call(ctx, 'set_self_profile', { nickname: 'Luna', gender: 'male' })
+    expect(bot.requests).toEqual([
+      ['get_version_info', {}],
+      ['set_qq_profile', { nickname: 'Luna' }],
+      ['set_qq_profile', { nickname: 'Luna' }],
+    ])
+  })
+
+  it('自动识别：识别不出或读取失败时按 NapCat 处理', async () => {
+    const unknown = createBot('10000', { get_version_info: () => ({ app_name: 'Other' }) })
+    const host = await createHost({ oneBotProtocol: 'auto' }, [unknown])
+    await call(host.ctx, 'set_self_profile', { nickname: 'Luna', gender: 'female' })
+    expect(unknown.requests.at(-1)).toEqual(['set_qq_profile', { nickname: 'Luna', sex: '2' }])
+    const broken = createBot('10000', { get_version_info: () => failure('不支持') })
+    const other = await createHost({ oneBotProtocol: 'auto' }, [broken])
+    expect(textOf(await call(other.ctx, 'set_self_profile', { nickname: 'Luna', gender: 'female' }))).toBe('资料已更新。')
+    expect(broken.requests.at(-1)).toEqual(['set_qq_profile', { nickname: 'Luna', sex: '2' }])
+  })
+
   it('OneBot 以正常响应包返回的业务失败报给模型', async () => {
     const bot = createBot('10000', { set_group_kick: () => failure('权限不足') })
     const { ctx } = await createHost({}, [bot])

@@ -2,6 +2,9 @@ import { Schema } from '@chatluna/schema'
 
 export type OneBotProtocol = 'napcat' | 'llbot' | 'snowluma'
 
+/** 配置项取值：`auto` 按每个机器人 `get_version_info` 的 `app_name` 识别，其余为手动指定。 */
+export type OneBotProtocolSetting = OneBotProtocol | 'auto'
+
 export type NativeToolKey =
   | 'setSelfProfile'
   | 'setQQAvatar'
@@ -18,7 +21,7 @@ export interface NativeToolInfo {
 }
 
 export interface Config {
-  oneBotProtocol: OneBotProtocol
+  oneBotProtocol: OneBotProtocolSetting
   tools: boolean
   requestNotice: boolean
   debugLogging: boolean
@@ -64,11 +67,12 @@ export const NATIVE_TOOL_KEYS = Object.keys(NATIVE_TOOLS) as NativeToolKey[]
 
 const basicFields = {
   oneBotProtocol: Schema.union([
+    Schema.const('auto').description('自动'),
     Schema.const('napcat').description('NapCat'),
     Schema.const('llbot').description('LLBot'),
     Schema.const('snowluma').description('SnowLuma'),
-  ]).default('napcat').role('radio').extra('label', 'OneBot 协议')
-    .description('按所选实现调整请求参数：LLBot 不支持设置性别；SnowLuma 同意好友申请后另行设置备注'),
+  ]).default('auto').extra('label', 'OneBot 协议')
+    .description('按所选实现调整请求参数：LLBot 不支持设置性别；SnowLuma 同意好友申请后另行设置备注；自动按各机器人的版本信息识别，识别失败时按 NapCat 处理'),
 }
 
 /** 只提供整体开关；单个工具的启用、停用与权限交给 v2 的「工具」页面。 */

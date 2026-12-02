@@ -14,6 +14,7 @@ ChatLuna v2 外部插件：为 ChatLuna 提供 OneBot 原生工具，配置直�
 - `src/tools.ts`：8 个原生工具（`NATIVE_TOOL_IMPLEMENTATIONS`）与注册。
 - `src/requests.ts`：申请通知。
 - `src/onebot.ts`：机器人查找、OneBot action 调用（`callOneBot`）与成员字段读取。
+- `src/protocol.ts`：OneBot 实现的自动识别（`createProtocolResolver`）。
 - `tests/`：vitest。`helpers/host.ts` 装上真实的 Satori 与 `@chatluna/tool` 服务和一个记录 action 的假 OneBot 机器人。
 
 ## 约定
@@ -22,6 +23,7 @@ ChatLuna v2 外部插件：为 ChatLuna 提供 OneBot 原生工具，配置直�
 - 插件只提供整体开关 `tools`（默认打开，关闭时一个工具都不注册），不提供单个工具的开关、改名、改描述，交给 v2 的工具管理：打开时 8 个工具全部按 `NATIVE_TOOLS` 的名称与描述注册。`tools` 的说明由 `NATIVE_TOOLS` 生成、列出注册的工具并指向 WebUI「工具」页面；不用分组说明承载这类提示：分组说明（`GroupField` 的 `detail`）与标题间距过大、与下方字段贴在一起，普通字段（`FieldRow`）的排版正常。描述里的链接只支持 HTTP(S)，所以只写页面名称，不写站内路由。
 - 工具全局注册（v2 工具管理页才能列出），再在 `chatluna/agent-open` 时给不在 OneBot 上的 agent 挂 `tools.filter({ exclude })`；`agents` 是可选服务，没有时工具对所有会话可见、调用时报不支持。
 - 工具的执行上下文取 `call.location`（platform、selfId、guild、isDirect），机器人经 `ctx.satori.bots` 按 selfId 查找，不经 `chat.inbound`。失败一律抛 Error（消息为 `<工具名> failed: <原因>`），v2 只把 message 交给模型。OneBot 的业务失败以正常 resolve 的响应包返回，统一经 `callOneBot` 按 status/retcode 判定，不用适配器的 `_get`。
+- `oneBotProtocol` 默认 `auto`：按每个机器人 `get_version_info` 的 `app_name` 识别实现（与 WebQQ 插件同一套匹配规则），按 selfId 缓存，读取失败按 NapCat 处理并在冷却后重试。工具经 `ToolScope.protocol` 取当前机器人的实现，不直接读配置：多个机器人可能是不同实现。测试 host 默认手动指定 `napcat`，免得请求记录多出版本识别。
 - 群号、QQ 号多数以字符串提交，`get_group_member_list`、`set_friend_remark`转成数字；LLBot 的 `set_qq_profile` 不带 `sex`。
 - 成员与群信息只读取 OneBot 正式字段，不猜测 camelCase、Satori 或历史字段别名。
 - SnowLuma：`set_friend_add_request` 不读 `remark`，同意后另调 `set_friend_remark`（申请通知因此把 `userId` 写进唤醒原因）；`get_group_info` 的创建时间字段是 `group_create_time`。

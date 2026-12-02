@@ -9,6 +9,7 @@ import type {} from '@chatluna/storage-files'
 import type { Config, NativeToolKey, OneBotProtocol } from './config'
 import { NATIVE_TOOL_KEYS, NATIVE_TOOLS } from './config'
 import type { Logger } from './logger'
+import { createProtocolResolver } from './protocol'
 import {
   asMembers,
   callOneBot,
@@ -267,6 +268,7 @@ export const NATIVE_TOOL_IMPLEMENTATIONS: { [K in NativeToolKey]: NativeTool<any
 
 /** 全部原生工具的定义，名称与描述统一取自 NATIVE_TOOLS。 */
 export function nativeToolDefinitions(ctx: Context, config: Config, log: Logger): ToolDefinition[] {
+  const resolveProtocol = createProtocolResolver(config.oneBotProtocol, log)
   return NATIVE_TOOL_KEYS.map((key) => {
     const tool = NATIVE_TOOL_IMPLEMENTATIONS[key]
     const { toolName: name, description } = NATIVE_TOOLS[key]
@@ -280,7 +282,8 @@ export function nativeToolDefinitions(ctx: Context, config: Config, log: Logger)
         const bot = oneBotOf(ctx, location?.platform, location?.selfId)
         if (!bot) throw new Error('This tool only supports OneBot platform.')
         try {
-          const result = await tool.run({ ctx, bot, guildId: location?.isDirect ? undefined : location?.guild, protocol: config.oneBotProtocol, agent: call.agent }, args)
+          const protocol = await resolveProtocol(bot)
+          const result = await tool.run({ ctx, bot, guildId: location?.isDirect ? undefined : location?.guild, protocol, agent: call.agent }, args)
           log.debug('%s: %s', name, result)
           return result
         } catch (error) {

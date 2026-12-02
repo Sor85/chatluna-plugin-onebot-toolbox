@@ -33,9 +33,9 @@ describe('插件配置', () => {
     expect(leaves(Config).map(([key]) => key).filter((key) => /tool/i.test(key))).toEqual(['tools'])
   })
 
-  it('默认使用 NapCat 并打开申请通知，不再提供变量配置', () => {
+  it('默认自动识别协议并打开申请通知，不再提供变量配置', () => {
     const config = Config({})
-    expect(config.oneBotProtocol).toBe('napcat')
+    expect(config.oneBotProtocol).toBe('auto')
     expect(leaves(Config).map(([key]) => key)).toEqual(['oneBotProtocol', 'tools', 'requestNotice', 'debugLogging'])
     expect(config.requestNotice).toBe(true)
     expect(config.debugLogging).toBe(false)

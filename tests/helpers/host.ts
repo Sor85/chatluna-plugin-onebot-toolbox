@@ -32,8 +32,9 @@ class Envelope {
 
 export const failure = (wording: string, retcode = 100) => new Envelope({ status: 'failed', retcode, wording, data: null })
 
-/** 装上真实的 Satori 与工具服务，再加载工具箱插件。 */
+/** 装上真实的 Satori 与工具服务，再加载工具箱插件；协议默认手动指定 NapCat，免得请求记录里多出版本识别。 */
 export async function createHost(config: Partial<toolbox.Config> = {}, bots: FakeBot[] = [createBot()]) {
+  config = { oneBotProtocol: 'napcat', ...config }
   const ctx = new Context()
   await ctx.plugin(Satori)
   await ctx.plugin((await import('@chatluna/tool')).default, {})

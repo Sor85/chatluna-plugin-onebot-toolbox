@@ -37,7 +37,9 @@ export function requestReason(session: Session, kind: RequestKind, toolName: str
 
 /**
  * v2 不把 OneBot 的申请事件交给模型，`handle_request` 拿不到 flag 就无从调用，
- * 所以把申请转成一次唤醒；工具在 v2 工具管理里被禁用时跟着不唤醒。会话所在路由关闭或没选模型时 `wake` 会报错，只记调试日志。
+ * 所以把申请转成一次唤醒；工具在 v2 工具管理里被禁用时跟着不唤醒。
+ * 目标路由不回复（engine 关闭或 silent/commands 模式）或没选模型时 `wake` 会报错，记 warn：
+ * 申请人多是陌生人，私聊常落在静默的全局规则下，只记调试日志会让申请无声丢失。
  */
 export function registerRequestNotices(ctx: Context, config: Config, log: Logger) {
   if (!config.requestNotice) return
@@ -53,7 +55,7 @@ export function registerRequestNotices(ctx: Context, config: Config, log: Logger
       if (!target) return
       inner.chat.wake(target, { reason: requestReason(session, kind, toolName), by: 'onebot-toolbox' })
         .then(() => log.debug('%s request %s delivered', kind, session.messageId))
-        .catch((error: unknown) => log.debug('%s request %s not delivered: %s', kind, session.messageId, String(error)))
+        .catch((error: unknown) => log.warn('%s request %s not delivered: %s', kind, session.messageId, error instanceof Error ? error.message : String(error)))
     }
     inner.on('friend-request', (session) => notify(session, 'friend'))
     inner.on('guild-member-request', (session) => notify(session, 'add'))

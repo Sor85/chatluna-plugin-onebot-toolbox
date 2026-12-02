@@ -12,11 +12,16 @@ function requestSession(ctx: Context, type: string, fields: { userId: string, gu
   return session
 }
 
-async function hostWithChat(config: Parameters<typeof createHost>[0]) {
+async function hostWithChat(config: Parameters<typeof createHost>[0], wake?: () => Promise<void>) {
   const { ctx } = await createHost(config)
   const wakes: Array<[unknown, { reason: string, by: string }]> = []
   ctx.provide('chat')
-  ctx.set('chat', { wake: async (target: unknown, options: { reason: string, by: string }) => void wakes.push([target, options]) })
+  ctx.set('chat', {
+    wake: async (target: unknown, options: { reason: string, by: string }) => {
+      wakes.push([target, options])
+      await wake?.()
+    },
+  })
   await new Promise((resolve) => setTimeout(resolve, 0))
   return { ctx, wakes }
 }
@@ -41,6 +46,16 @@ describe('申请通知', () => {
     ])
     expect(wakes[0]![1].reason).toContain('subType "add"')
     expect(wakes[1]![1].reason).toBe('user 3 invited you to join group 30000 (flag: "g-2"). Call handle_request with requestType "group" and subType "invite" to approve or reject it')
+  })
+
+  it('唤醒失败（目标路由不回复）时记 warn', async () => {
+    const { ctx, wakes } = await hostWithChat({}, async () => { throw new Error('route r-1 is off; the conversation was not woken') })
+    const warnings: string[] = []
+    ctx.logger.warn = ((format: string, ...args: unknown[]) => void warnings.push([format, ...args].join(' '))) as never
+    ctx.emit('friend-request', requestSession(ctx, 'friend-request', { userId: '1', flag: 'f-1' }))
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    expect(wakes).toHaveLength(1)
+    expect(warnings.join('\n')).toContain('route r-1 is off')
   })
 
   it('事件没有 flag 时不唤醒', async () => {

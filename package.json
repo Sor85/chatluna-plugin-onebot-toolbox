@@ -1,6 +1,6 @@
 {
   "name": "chatluna-plugin-onebot-toolbox",
-  "version": "0.0.6",
+  "version": "0.0.7",
   "description": "为 ChatLuna 提供 OneBot 原生工具：修改资料与头像、群名片与头衔、搜索群成员、退群、踢人、处理申请",
   "type": "module",
   "license": "MIT",

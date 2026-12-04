@@ -21,7 +21,7 @@ describe('原生工具注册', () => {
     const tools = Object.fromEntries(ctx.tools.list().map((tool) => [tool.name, tool.description]))
     expect(Object.keys(tools)).toEqual([
       'set_self_profile', 'set_qq_avatar', 'set_group_card', 'search_group_member', 'set_group_leave',
-      'handle_request', 'set_group_kick', 'set_group_special_title',
+      'set_group_kick', 'set_group_special_title',
     ])
     expect(tools.set_group_kick).toBe('将指定成员踢出群聊。需要自己是群管理员或群主才能使用。')
   })
@@ -132,32 +132,6 @@ describe('原生工具调用', () => {
     expect(bot.requests[0]).toEqual(['get_group_member_list', { group_id: 20000 }])
   })
 
-  it('处理申请：好友申请带备注，群申请必须给出 subType', async () => {
-    const { ctx, bot } = await createHost()
-    expect(textOf(await call(ctx, 'handle_request', { requestType: 'friend', flag: 'f1', approve: true, remark: '朋友' }))).toBe('已同意好友申请 f1。')
-    expect(textOf(await call(ctx, 'handle_request', { requestType: 'group', flag: 'g1', approve: false }))).toContain('subType is required')
-    expect(textOf(await call(ctx, 'handle_request', { requestType: 'group', flag: 'g1', approve: false, subType: 'invite', reason: '不认识' }))).toBe('已拒绝群邀请 g1。')
-    expect(bot.requests).toEqual([
-      ['set_friend_add_request', { flag: 'f1', approve: true, remark: '朋友' }],
-      ['set_group_add_request', { flag: 'g1', sub_type: 'invite', approve: false, reason: '不认识' }],
-    ])
-  })
-
-  it('SnowLuma：同意好友申请后另用 set_friend_remark 设置备注', async () => {
-    const { ctx, bot } = await createHost({ oneBotProtocol: 'snowluma' })
-    expect(textOf(await call(ctx, 'handle_request', { requestType: 'friend', flag: 'u_abc', approve: true, remark: '朋友', userId: '1' })))
-      .toBe('已同意好友申请 u_abc。备注已设置为 朋友。')
-    expect(textOf(await call(ctx, 'handle_request', { requestType: 'friend', flag: 'u_def', approve: true, remark: '朋友' })))
-      .toBe('已同意好友申请 u_def。未提供申请人 userId，备注未设置。')
-    await call(ctx, 'handle_request', { requestType: 'friend', flag: 'u_ghi', approve: false, remark: '朋友', userId: '2' })
-    expect(bot.requests).toEqual([
-      ['set_friend_add_request', { flag: 'u_abc', approve: true, remark: '朋友' }],
-      ['set_friend_remark', { user_id: 1, remark: '朋友' }],
-      ['set_friend_add_request', { flag: 'u_def', approve: true, remark: '朋友' }],
-      ['set_friend_add_request', { flag: 'u_ghi', approve: false, remark: '朋友' }],
-    ])
-  })
-
   it('自动识别：按 app_name 选实现，结果按机器人缓存', async () => {
     const bot = createBot('10000', { get_version_info: () => ({ app_name: 'LLOneBot' }) })
     const { ctx } = await createHost({ oneBotProtocol: 'auto' }, [bot])
@@ -210,6 +184,6 @@ describe('原生工具只在 OneBot 会话中可见', () => {
     await new Promise((resolve) => setTimeout(resolve, 0))
     ctx.emit('chatluna/agent-open', { agent: onebot, kind: 'create' } as never)
     expect(ctx.tools.list(web)).toEqual([])
-    expect(ctx.tools.list(onebot).map((tool) => tool.name)).toHaveLength(8)
+    expect(ctx.tools.list(onebot).map((tool) => tool.name)).toHaveLength(7)
   })
 })

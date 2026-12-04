@@ -201,41 +201,6 @@ export const NATIVE_TOOL_IMPLEMENTATIONS: { [K in NativeToolKey]: NativeTool<any
       return `已退出群 ${groupId}。`
     },
   },
-  handleRequest: {
-    args: Schema.args({
-      requestType: Schema.union(['friend', 'group']).description('Request type: friend or group.'),
-      flag: Schema.string().min(1).description('OneBot request flag from the event.'),
-      approve: Schema.boolean().description('true to approve the request, false to reject it.'),
-      subType: Schema.union(['add', 'invite']).required(false).description('Required for group requests: add or invite.'),
-      remark: Schema.string().required(false).description('Optional friend remark when approving a friend request.'),
-      userId: Schema.string().required(false).description('Requester user ID of a friend request; needed to apply the remark on SnowLuma.'),
-      reason: Schema.string().required(false).description('Optional rejection reason for a group request.'),
-    }),
-    effect: 'write',
-    async run(scope, args: { requestType: 'friend' | 'group', flag: string, approve: boolean, subType?: 'add' | 'invite', remark?: string, userId?: string, reason?: string }) {
-      const flag = required(args.flag, 'request flag')
-      const verb = args.approve ? '同意' : '拒绝'
-      if (args.requestType === 'friend') {
-        const remark = args.remark?.trim() ?? ''
-        await callOneBot(scope.bot, 'set_friend_add_request', { flag, approve: args.approve, remark })
-        const message = `已${verb}好友申请 ${flag}。`
-        // SnowLuma 的 set_friend_add_request 不读 remark，同意后另用 set_friend_remark 设置。
-        if (scope.protocol !== 'snowluma' || !args.approve || !remark) return message
-        const userId = args.userId?.trim()
-        if (!userId) return `${message}未提供申请人 userId，备注未设置。`
-        await callOneBot(scope.bot, 'set_friend_remark', { user_id: numericId(userId), remark })
-        return `${message}备注已设置为 ${remark}。`
-      }
-      if (!args.subType) throw new Error('subType is required for group requests; use add or invite.')
-      await callOneBot(scope.bot, 'set_group_add_request', {
-        flag,
-        sub_type: args.subType,
-        approve: args.approve,
-        reason: args.reason?.trim() ?? '',
-      })
-      return `已${verb}${args.subType === 'invite' ? '群邀请' : '加群申请'} ${flag}。`
-    },
-  },
   setGroupKick: {
     args: Schema.args({
       groupId: groupIdArg(),

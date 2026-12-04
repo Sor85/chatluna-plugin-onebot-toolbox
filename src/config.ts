@@ -11,7 +11,6 @@ export type NativeToolKey =
   | 'setGroupCard'
   | 'searchGroupMember'
   | 'leaveGroup'
-  | 'handleRequest'
   | 'setGroupKick'
   | 'setGroupSpecialTitle'
 
@@ -23,7 +22,6 @@ export interface NativeToolInfo {
 export interface Config {
   oneBotProtocol: OneBotProtocolSetting
   tools: boolean
-  requestNotice: boolean
   debugLogging: boolean
 }
 
@@ -49,10 +47,6 @@ export const NATIVE_TOOLS: Record<NativeToolKey, NativeToolInfo> = {
     toolName: 'set_group_leave',
     description: '退出当前群聊。',
   },
-  handleRequest: {
-    toolName: 'handle_request',
-    description: '根据 OneBot 申请 flag 同意或拒绝好友申请、加群申请或群邀请。',
-  },
   setGroupKick: {
     toolName: 'set_group_kick',
     description: '将指定成员踢出群聊。需要自己是群管理员或群主才能使用。',
@@ -72,20 +66,18 @@ const basicFields = {
     Schema.const('llbot').description('LLBot'),
     Schema.const('snowluma').description('SnowLuma'),
   ]).default('auto').extra('label', 'OneBot 协议')
-    .description('按所选实现调整请求参数：LLBot 不支持设置性别；SnowLuma 同意好友申请后另行设置备注；自动按各机器人的版本信息识别，识别失败时按 NapCat 处理'),
+    .description('按所选实现调整请求参数：LLBot 不支持设置性别；自动按各机器人的版本信息识别，识别失败时按 NapCat 处理'),
 }
 
 /** 只提供整体开关；单个工具的启用、停用与权限交给 v2 的「工具」页面。 */
 const toolFields = {
   tools: Schema.boolean().default(true).extra('label', '注册工具')
     .description(`向 ChatLuna 注册 ${NATIVE_TOOL_KEYS.length} 个 OneBot 工具：${NATIVE_TOOL_KEYS.map((key) => `\`${NATIVE_TOOLS[key].toolName}\``).join('、')}。单个工具的启用、停用与权限在 WebUI 的「工具」页面管理`),
-  requestNotice: Schema.boolean().default(true).extra('label', '申请通知')
-    .description('收到好友申请、加群申请或群邀请时唤醒对应会话，把申请 flag 告诉模型，供`handle_request`工具处理。好友申请与群邀请发往申请人的私聊，加群申请发往所申请的群；该工具在工具管理中禁用时不唤醒'),
 }
 
 const debugFields = {
   debugLogging: Schema.boolean().default(false).extra('label', '输出调试日志')
-    .description('以 info 级别输出工具调用与申请通知的调试信息'),
+    .description('以 info 级别输出工具调用的调试信息'),
 }
 
 /**

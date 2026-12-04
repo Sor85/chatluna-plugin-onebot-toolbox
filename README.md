@@ -15,15 +15,20 @@ ChatLuna v2 插件：为 ChatLuna 提供 OneBot（QQ）原生工具，仅支持 
 | 修改群成员昵称 | `set_group_card` | `set_group_card` |
 | 搜索群成员（按 qqid、群昵称或 QQ 昵称） | `search_group_member` | `get_group_member_list` |
 | 退群 | `set_group_leave` | `set_group_leave` |
-| 处理好友与群申请 | `handle_request` | `set_friend_add_request` / `set_group_add_request` |
 | 踢出群成员 | `set_group_kick` | `set_group_kick` |
 | 修改群成员专属头衔 | `set_group_special_title` | `set_group_special_title` |
 
 - QQ 头像工具接受会话里的图片（聊天中发送的图片可直接设为头像）、HTTP/HTTPS 链接或 OneBot 端可读的本地路径；会话图片与 HTTP/HTTPS 图片先读成 OneBot `base64://` 文件再提交，避免 OneBot 端访问不到临时图片地址。会话图片从 ChatLuna 的文件存储读取，存储中的临时文件过期后需重新发送。
 - 设置中的「OneBot 协议」默认自动：按各机器人 `get_version_info` 返回的实现名称识别 NapCat、LLBot、SnowLuma，识别失败时按 NapCat 处理；也可手动指定。
-- SnowLuma 同意好友申请时不读取备注，插件在同意后另用 `set_friend_remark` 设置。
-- 收到好友申请、加群申请或群邀请时插件会唤醒对应会话，把申请 flag 告诉模型，由 `handle_request` 处理：好友申请与群邀请发往申请人的私聊，加群申请发往所申请的群；目标会话的路由需要开启回复，否则申请不会送达，日志中记录一条警告。在 ChatLuna 工具管理中禁用 `handle_request` 后不再唤醒；也可在设置中单独关闭「申请通知」。
 - 工具默认对所有用户开放；如需收紧，在 ChatLuna 的权限页按 `tool:<工具名>` 设置。
+
+### 好友与群申请
+
+0.0.8 起移除申请通知与 `handle_request` 工具，改由 ChatLuna 自带的 `@chatluna/platform-requests` 处理：申请先入库，再唤醒配置的审核会话，由它提供的 `handle_request` 工具同意或拒绝；SnowLuma 同意好友申请后的备注由 `@chatluna/platform-onebot` 补设。升级步骤：
+
+1. 先把本插件升级到 0.0.8 或更高版本。旧版本注册的同名 `handle_request` 会让官方插件跳过注册自己的工具。
+2. 在插件设置中启用 `@chatluna/platform-requests`（默认停用），在「审核唤醒目标」中按申请类型填写审核会话的路由键，例如私聊审核填 `satori:onebot:<机器人QQ>:user::<管理员QQ>`，群聊审核填 `satori:onebot:<机器人QQ>:channel:<群号>`。留空的类型不唤醒。
+3. 审核会话的路由需要开启回复，否则唤醒失败，通知中心推送告警。
 
 ### 群聊信息
 

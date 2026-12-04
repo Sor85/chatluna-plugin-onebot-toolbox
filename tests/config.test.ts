@@ -16,10 +16,10 @@ function leaves(schema: Schema, path = ''): Array<[string, Schema]> {
 }
 
 describe('插件配置', () => {
-  it('包元数据的服务声明与入口 inject 一致，过滤、唤醒与读取会话图片用的服务只作为可选服务出现', () => {
+  it('包元数据的服务声明与入口 inject 一致，过滤与读取会话图片用的服务只作为可选服务出现', () => {
     const manifest = JSON.parse(readFileSync(resolve('package.json'), 'utf8'))
     expect(manifest.cordis.service.required).toEqual(inject)
-    expect(manifest.cordis.service.optional).toEqual(['agents', 'chat', 'chatluna_storage'])
+    expect(manifest.cordis.service.optional).toEqual(['agents', 'chatluna_storage'])
     expect(manifest.license).toBe('MIT')
   })
 
@@ -33,11 +33,10 @@ describe('插件配置', () => {
     expect(leaves(Config).map(([key]) => key).filter((key) => /tool/i.test(key))).toEqual(['tools'])
   })
 
-  it('默认自动识别协议并打开申请通知，不再提供变量配置', () => {
+  it('默认自动识别协议，不再提供变量配置与申请通知', () => {
     const config = Config({})
     expect(config.oneBotProtocol).toBe('auto')
-    expect(leaves(Config).map(([key]) => key)).toEqual(['oneBotProtocol', 'tools', 'requestNotice', 'debugLogging'])
-    expect(config.requestNotice).toBe(true)
+    expect(leaves(Config).map(([key]) => key)).toEqual(['oneBotProtocol', 'tools', 'debugLogging'])
     expect(config.debugLogging).toBe(false)
   })
 

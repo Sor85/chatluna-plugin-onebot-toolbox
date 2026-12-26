@@ -57,6 +57,11 @@
     "cordis": "4.0.0-rc.12",
     "vitest": "^3.2.4"
   },
+  "chatluna": {
+    "platforms": [
+      "onebot"
+    ]
+  },
   "cordis": {
     "description": {
       "en": "OneBot native tools for ChatLuna",

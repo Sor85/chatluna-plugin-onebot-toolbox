@@ -63,8 +63,8 @@ describe('原生工具调用', () => {
 
   it('修改头像：会话图片按 ref 在 agent 的会话日志里解析，存储里的原图读成 base64', async () => {
     const { ctx, bot } = await createHost()
-    ctx.provide('chatluna_storage')
-    ctx.set('chatluna_storage', {
+    ctx.provide('chatluna:storage')
+    ctx.set('chatluna:storage', {
       getTempFile: async (id: string) => (id === 'stored' ? { data: Promise.resolve(Buffer.from([1, 2, 3])) } : null),
     } as never)
     const stored: ChatFileBlock = { type: 'file', mediaType: 'image/png', data: { type: 'reference', reference: 'storage://stored' }, preview: { type: 'data', data: 'cHJldmlldw==' } }

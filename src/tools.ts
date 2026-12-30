@@ -72,10 +72,10 @@ async function remoteFile(url: string): Promise<string> {
   }
 }
 
-/** 入站图片由 v2 下载进 `chatluna_storage`，24 小时后过期；没装存储插件时会话里只有 url 或 data 块。 */
+/** 入站图片由 v2 下载进 `chatluna:storage`，24 小时后过期；没装存储插件时会话里只有 url 或 data 块。 */
 async function storageFile(ctx: Context, reference: string): Promise<string> {
-  const storage = ctx.get('chatluna_storage')
-  if (!storage) throw new Error(`Cannot read ${reference}: the chatluna_storage service is not loaded.`)
+  const storage = ctx.get('chatluna:storage')
+  if (!storage) throw new Error(`Cannot read ${reference}: the chatluna:storage service is not loaded.`)
   const file = await storage.getTempFile(reference.slice(STORAGE_PREFIX.length))
   if (!file) throw new Error(`${reference} is not in storage (it may have expired).`)
   return base64File(await file.data)

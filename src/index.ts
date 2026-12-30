@@ -7,7 +7,7 @@ export * from './config'
 
 export const name = 'chatluna-onebot-toolbox'
 
-/** 过滤工具用的 agents 与读取会话图片用的 chatluna_storage 是可选服务。 */
+/** 过滤工具用的 agents 与读取会话图片用的 chatluna:storage 是可选服务。 */
 export const inject = ['satori', 'tools']
 
 export function apply(ctx: Context, config: Config) {

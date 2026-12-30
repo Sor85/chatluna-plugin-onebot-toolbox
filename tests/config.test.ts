@@ -19,7 +19,7 @@ describe('插件配置', () => {
   it('包元数据的服务声明与入口 inject 一致，过滤与读取会话图片用的服务只作为可选服务出现', () => {
     const manifest = JSON.parse(readFileSync(resolve('package.json'), 'utf8'))
     expect(manifest.cordis.service.required).toEqual(inject)
-    expect(manifest.cordis.service.optional).toEqual(['agents', 'chatluna_storage'])
+    expect(manifest.cordis.service.optional).toEqual(['agents', 'chatluna:storage'])
     expect(manifest.license).toBe('MIT')
   })
 

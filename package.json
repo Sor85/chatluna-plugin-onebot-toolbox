@@ -6,11 +6,11 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Sor85/chatluna-plugin-onebot-toolbox.git"
+    "url": "git+https://github.com/sor85-chatluna-plugins/chatluna-plugin-onebot-toolbox.git"
   },
-  "homepage": "https://github.com/Sor85/chatluna-plugin-onebot-toolbox#readme",
+  "homepage": "https://github.com/sor85-chatluna-plugins/chatluna-plugin-onebot-toolbox#readme",
   "bugs": {
-    "url": "https://github.com/Sor85/chatluna-plugin-onebot-toolbox/issues"
+    "url": "https://github.com/sor85-chatluna-plugins/chatluna-plugin-onebot-toolbox/issues"
   },
   "keywords": [
     "chatluna-plugin",

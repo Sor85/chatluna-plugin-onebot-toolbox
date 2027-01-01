@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { ChatFileBlock, ChatMessage } from '@chatluna/message'
-import { fileRefTableOf } from '@chatluna/transform'
+import { fileRefTableOf } from '@chatluna/message/attachments'
 import { createBot, createHost, failure, groupLocation } from './helpers/host'
 
 async function call(ctx: Awaited<ReturnType<typeof createHost>>['ctx'], name: string, args: Record<string, unknown>, location: Record<string, unknown> = groupLocation) {
@@ -65,7 +65,7 @@ describe('原生工具调用', () => {
     const { ctx, bot } = await createHost()
     ctx.provide('chatluna:storage')
     ctx.set('chatluna:storage', {
-      getTempFile: async (id: string) => (id === 'stored' ? { data: Promise.resolve(Buffer.from([1, 2, 3])) } : null),
+      resolve: async (id: string) => (id === 'stored' ? { read: async () => Buffer.from([1, 2, 3]) } : undefined),
     } as never)
     const stored: ChatFileBlock = { type: 'file', mediaType: 'image/png', data: { type: 'reference', reference: 'storage://stored' }, preview: { type: 'data', data: 'cHJldmlldw==' } }
     const expired: ChatFileBlock = { type: 'file', mediaType: 'image/png', data: { type: 'reference', reference: 'storage://gone' } }

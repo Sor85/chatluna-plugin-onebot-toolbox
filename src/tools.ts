@@ -4,7 +4,8 @@ import { Schema } from '@chatluna/schema'
 import type { ToolCallContext, ToolDefinition } from '@chatluna/tool'
 import type { Agent } from '@chatluna/agent'
 import type { ChatFileBlock, ChatMessage } from '@chatluna/message'
-import { fileRefTableOf } from '@chatluna/transform'
+import { fileRefTableOf } from '@chatluna/message/attachments'
+import { fileBytes } from '@chatluna/storage-files/ref'
 import type {} from '@chatluna/storage-files'
 import type { Config, NativeToolKey, OneBotProtocol } from './config'
 import { NATIVE_TOOL_KEYS, NATIVE_TOOLS } from './config'
@@ -76,9 +77,9 @@ async function remoteFile(url: string): Promise<string> {
 async function storageFile(ctx: Context, reference: string): Promise<string> {
   const storage = ctx.get('chatluna:storage')
   if (!storage) throw new Error(`Cannot read ${reference}: the chatluna:storage service is not loaded.`)
-  const file = await storage.getTempFile(reference.slice(STORAGE_PREFIX.length))
+  const file = await storage.resolve(reference.slice(STORAGE_PREFIX.length))
   if (!file) throw new Error(`${reference} is not in storage (it may have expired).`)
-  return base64File(await file.data)
+  return base64File(await fileBytes(file))
 }
 
 function dataFile(data: string): string {

@@ -6,7 +6,7 @@ ChatLuna v2 外部插件：为 ChatLuna 提供 OneBot 原生工具，配置直�
 
 - 本仓库是插件的唯一源码。`@chatluna/*` 未发布到 npm，只能在 ChatLuna v2 仓库（`chatluna-v2-mirror`）里以 workspace 成员 `external/onebot-toolbox` 的身份解析、构建和运行。
 - 源码经 `scripts/sync-to-v2.mjs` 单向同步到 `external/onebot-toolbox`（`node scripts/sync-to-v2.mjs --once` 同步一次，不带参数持续监听；本仓库没有安装依赖，用 node 直接运行，不经 yarn）。副本里的 `node_modules`、`lib`、`dist`、`data` 只属于副本；其余文件以本仓库为准，只在本仓库里改。v2 仓库位置默认 `../../chatluna-v2-mirror`，可用 `CHATLUNA_V2_ROOT` 覆盖。
-- 依赖范围：`@chatluna/*` 在 devDependencies 用 `workspace:*`；运行时有值导入的 `@chatluna/schema`、`@chatluna/transform` 进 peerDependencies（`>=2.0.0-alpha.0`），其余只做类型导入。协议为 MIT。
+- 依赖范围：`@chatluna/*` 在 devDependencies 用 `workspace:*`；运行时有值导入的 `@chatluna/schema`、`@chatluna/message`、`@chatluna/storage-files` 进 peerDependencies（后两个用到的子路径从 `>=2.0.0-alpha.4` 起提供），其余只做类型导入。协议为 MIT。
 
 ## 目录
 
@@ -27,7 +27,7 @@ ChatLuna v2 外部插件：为 ChatLuna 提供 OneBot 原生工具，配置直�
 - 群号、QQ 号多数以字符串提交，`get_group_member_list`转成数字；LLBot 的 `set_qq_profile` 不带 `sex`。
 - 成员与群信息只读取 OneBot 正式字段，不猜测 camelCase、Satori 或历史字段别名。
 - 权限不另定义，走 v2 默认的 `tool:<名称>`（`search_group_member` 是 read，其余是 write）。
-- 头像工具的图片来源：v2 不把聊天图片的地址交给模型，只给 `<img ref="i…"/>` 占位符，所以 `imageUrl` 除了 HTTP/HTTPS 与本地路径还接受 ref。ref 用 `@chatluna/transform` 的 `fileRefTableOf(call.agent.session.messages()).resolve(ref)` 解析（与 v2 的 `look` 工具同一张表，该运行时依赖列入 peerDependencies），取原图 `data` 而不是 `preview`；`storage://` 引用经可选服务 `chatluna:storage` 的 `getTempFile` 读出字节，不写进 `inject`（没装存储插件时会话里只有 url 或 data 块）。读出的图片一律转成 `base64://` 提交。
+- 头像工具的图片来源：v2 不把聊天图片的地址交给模型，只给 `<img ref="i…"/>` 占位符，所以 `imageUrl` 除了 HTTP/HTTPS 与本地路径还接受 ref。ref 用 `@chatluna/message/attachments` 的 `fileRefTableOf(call.agent.session.messages()).resolve(ref)` 解析（与 v2 的 `look` 工具同一张表，该运行时依赖列入 peerDependencies），取原图 `data` 而不是 `preview`；`storage://` 引用经可选服务 `chatluna:storage` 的 `resolve` 取得文件、再用 `@chatluna/storage-files/ref` 的 `fileBytes` 读出字节，不写进 `inject`（没装存储插件时会话里只有 url 或 data 块）。读出的图片一律转成 `base64://` 提交。
 - 不提供群聊信息变量，也不给 `look` 注册 enricher：成员与群资料（身份、等级、头衔、群主与管理员、成员数、禁言列表等）由 v2 的 `look`（`user` / `group: true`）与 `@chatluna/platform-onebot` 的 `onebot` enricher 提供，模型按需调用。
 - 配置不另做 WebUI 页面，也不在侧栏加入口：v2 插件设置页直接渲染 `Config`。SchemaForm 只认字符串文案，所以配置文案只有中文；顶层每组用 `.description()` 出小节标题，每个字段都写 `extra('label')`，说明不以句号结尾，反引号前后不加空格（`tests/config.test.ts`）。插件页的「使用说明」标签显示 README，配置项之外的说明写在 README 里。
 

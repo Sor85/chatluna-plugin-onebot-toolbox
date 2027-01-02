@@ -42,5 +42,4 @@ ChatLuna v2 外部插件：为 ChatLuna 提供 OneBot 原生工具，配置直�
 
 ## 发布
 
-- 发布到 npm 由 GitHub Actions 完成：推送 `v<版本>` 标签触发 `.github/workflows/publish.yml`，流程在 `sor85-chatluna-plugins/plugin-ci`。发版在 `CHANGELOG.md` 写「## 未发布」段落并提交推送后，运行 `node ../plugin-ci/scripts/release.mjs .`。`scripts/publish.mjs` 只用于 `--dry-run` 演练或 Actions 不可用时的应急发布：它发布后也会推送标签，会再触发一次 Actions 并因版本已存在而失败。
-`node scripts/publish.mjs`（`--dry-run` 演练，`--otp=<验证码>` 两步验证）。脚本要求工作区干净、提交已推送；它同步到 v2 副本、清空 `lib` 与 `tsconfig.tsbuildinfo` 后构建并测试，`yarn pack` 打包、解压后从目录 `npm publish`，再打 `v<版本>` tag。
+- 发布到 npm 由 GitHub Actions 完成：推送 `v<版本>` 标签触发 `.github/workflows/publish.yml`，流程在 `sor85-chatluna-plugins/plugin-ci`。发版在 `CHANGELOG.md` 写「## 未发布」段落并提交推送后，运行 `node ../plugin-ci/scripts/release.mjs .`。只演练不发布时，在 Actions 页面手动运行该工作流。

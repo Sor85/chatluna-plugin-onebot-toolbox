@@ -4,7 +4,7 @@ ChatLuna v2 外部插件：为 ChatLuna 提供 OneBot 原生工具，配置直�
 
 ## 位置与依赖
 
-- 本仓库是插件的唯一源码。`@chatluna/*` 未发布到 npm，只能在 ChatLuna v2 仓库（`chatluna-v2-mirror`）里以 workspace 成员 `external/onebot-toolbox` 的身份解析、构建和运行。
+- 本仓库是插件的唯一源码。插件在 ChatLuna v2 仓库（`chatluna-v2-mirror`）里以 workspace 成员 `external/onebot-toolbox` 的身份解析、构建和运行。
 - 源码经 `scripts/sync-to-v2.mjs` 单向同步到 `external/onebot-toolbox`（`node scripts/sync-to-v2.mjs --once` 同步一次，不带参数持续监听；本仓库没有安装依赖，用 node 直接运行，不经 yarn）。副本里的 `node_modules`、`lib`、`dist`、`data` 只属于副本；其余文件以本仓库为准，只在本仓库里改。v2 仓库位置默认 `../../chatluna-v2-mirror`，可用 `CHATLUNA_V2_ROOT` 覆盖。
 - 依赖范围：`@chatluna/*` 在 devDependencies 用 `workspace:*`；运行时有值导入的 `@chatluna/schema`、`@chatluna/message`、`@chatluna/storage-files` 进 peerDependencies（后两个用到的子路径从 `>=2.0.0-alpha.4` 起提供），其余只做类型导入。协议为 MIT。
 
@@ -42,4 +42,5 @@ ChatLuna v2 外部插件：为 ChatLuna 提供 OneBot 原生工具，配置直�
 
 ## 发布
 
+- 发布到 npm 由 GitHub Actions 完成：推送 `v<版本>` 标签触发 `.github/workflows/publish.yml`，流程在 `sor85-chatluna-plugins/plugin-ci`。发版在 `CHANGELOG.md` 写「## 未发布」段落并提交推送后，运行 `node ../plugin-ci/scripts/release.mjs .`。`scripts/publish.mjs` 只用于 `--dry-run` 演练或 Actions 不可用时的应急发布：它发布后也会推送标签，会再触发一次 Actions 并因版本已存在而失败。
 `node scripts/publish.mjs`（`--dry-run` 演练，`--otp=<验证码>` 两步验证）。脚本要求工作区干净、提交已推送；它同步到 v2 副本、清空 `lib` 与 `tsconfig.tsbuildinfo` 后构建并测试，`yarn pack` 打包、解压后从目录 `npm publish`，再打 `v<版本>` tag。
